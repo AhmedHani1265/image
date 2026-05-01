@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>معرض المصور</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+body{
+margin:0;
+font-family:'Cairo',sans-serif;
+background:#0a0a0a;
+color:#fff;
+}
+
+/* هيرو */
+.hero{
+height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+text-align:center;
+background:linear-gradient(135deg,#000,#1a1a2e);
+}
+.hero h1{
+font-size:3rem;
+background:linear-gradient(#fff,#ff6b6b);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+}
+
+/* جاليري */
+.gallery{
+padding:50px;
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+gap:20px;
+}
+
+.item{
+position:relative;
+overflow:hidden;
+border-radius:15px;
+cursor:pointer;
+}
+.item img{
+width:100%;
+height:100%;
+object-fit:cover;
+transition:.5s;
+}
+.item:hover img{
+transform:scale(1.1);
+}
+
+/* مودال */
+.modal{
+display:none;
+position:fixed;
+top:0;left:0;
+width:100%;height:100%;
+background:rgba(0,0,0,.95);
+justify-content:center;
+align-items:center;
+}
+.modal img{
+max-width:90%;
+max-height:90%;
+}
+
+button{
+padding:10px 20px;
+border:none;
+background:#ff6b6b;
+color:#fff;
+border-radius:10px;
+cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="hero">
+<h1>معرض أعمالي</h1>
+</div>
+
+<div class="gallery" id="gallery"></div>
+
+<div style="text-align:center;margin-bottom:40px">
+<button onclick="more()">عرض المزيد</button>
+</div>
+
+<div class="modal" id="modal" onclick="this.style.display='none'">
+<img id="big">
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+const firebaseConfig = {
+apiKey: "AIzaSyCvn2CsKgRvtcGDNHv-T-y8jCQUz1KTYYI",
+authDomain: "mylovegame.firebaseapp.com",
+databaseURL: "https://mylovegame-default-rtdb.firebaseio.com",
+projectId: "mylovegame",
+storageBucket: "mylovegame.firebasestorage.app",
+messagingSenderId: "504852537460",
+appId: "1:504852537460:web:bdc7129ae84c8ea9c33121"
+};
+
+const app=initializeApp(firebaseConfig);
+const db=getDatabase(app);
+
+let photos=[];
+let count=12;
+
+/* تحميل */
+onValue(ref(db,'photography/photos'),snap=>{
+let data=snap.val();
+photos=data?Object.keys(data).map(k=>data[k]):[];
+render();
+});
+
+/* عرض */
+function render(){
+let g=document.getElementById('gallery');
+let arr=photos.slice(0,count);
+
+g.innerHTML=arr.map(p=>`
+<div class="item" onclick="openImg('${p.url}')">
+<img src="${p.url}">
+</div>
+`).join('');
+}
+
+/* المزيد */
+window.more=()=>{count+=12;render();};
+
+/* مودال */
+window.openImg=url=>{
+modal.style.display="flex";
+big.src=url;
+};
+</script>
+
+</body>
+</html>

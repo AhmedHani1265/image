@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة التحكم</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+body{
+    font-family:'Cairo',sans-serif;
+    background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);
+    color:#fff;
+    margin:0;
+}
+.container{max-width:900px;margin:auto;padding:20px}
+.card{
+    background:rgba(255,255,255,0.08);
+    padding:30px;
+    border-radius:20px;
+    backdrop-filter:blur(10px);
+}
+input{
+    width:100%;
+    padding:15px;
+    border:none;
+    border-radius:10px;
+    margin-bottom:15px;
+}
+button{
+    padding:12px 20px;
+    border:none;
+    border-radius:10px;
+    background:#ff6b6b;
+    color:#fff;
+    cursor:pointer;
+    font-weight:bold;
+}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:15px;margin-top:20px}
+.item{background:#111;border-radius:10px;overflow:hidden}
+.item img{width:100%;height:180px;object-fit:cover}
+.delete{background:#f44336;width:100%}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div id="loginPanel" class="card">
+<h2>لوحة التحكم</h2>
+<input type="password" id="pass" placeholder="كلمة السر">
+<button onclick="login()">دخول</button>
+</div>
+
+<div id="adminPanel" style="display:none">
+
+<div class="card">
+<h3>إضافة صورة بالرابط</h3>
+<input type="text" id="url" placeholder="حط لينك الصورة">
+<button onclick="add()">إضافة</button>
+</div>
+
+<div class="gallery" id="gallery"></div>
+
+</div>
+
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { getDatabase, ref, push, set, remove, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+const firebaseConfig = {
+apiKey: "AIzaSyCvn2CsKgRvtcGDNHv-T-y8jCQUz1KTYYI",
+authDomain: "mylovegame.firebaseapp.com",
+databaseURL: "https://mylovegame-default-rtdb.firebaseio.com",
+projectId: "mylovegame",
+storageBucket: "mylovegame.firebasestorage.app",
+messagingSenderId: "504852537460",
+appId: "1:504852537460:web:bdc7129ae84c8ea9c33121"
+};
+
+const app=initializeApp(firebaseConfig);
+const db=getDatabase(app);
+
+let photos=[];
+
+/* تحميل */
+onValue(ref(db,'photography/photos'),snap=>{
+let data=snap.val();
+photos=data?Object.keys(data).map(k=>({id:k,...data[k]})):[];
+render();
+});
+
+/* إضافة */
+window.add=async()=>{
+let url=document.getElementById('url').value.trim();
+if(!url){alert("حط لينك");return;}
+
+let newRef=push(ref(db,'photography/photos'));
+await set(newRef,{
+url:url,
+order:Date.now()
+});
+
+document.getElementById('url').value='';
+};
+
+/* حذف */
+window.del=async(id)=>{
+await remove(ref(db,'photography/photos/'+id));
+};
+
+/* عرض */
+function render(){
+let g=document.getElementById('gallery');
+g.innerHTML=photos.map(p=>`
+<div class="item">
+<img src="${p.url}">
+<button class="delete" onclick="del('${p.id}')">حذف</button>
+</div>
+`).join('');
+}
+
+/* دخول */
+window.login=()=>{
+if(document.getElementById('pass').value==="photo123"){
+loginPanel.style.display="none";
+adminPanel.style.display="block";
+}else alert("غلط");
+};
+</script>
+
+</body>
+</html>
